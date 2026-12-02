@@ -1,0 +1,14 @@
+CHIP Memory {
+ IN in[16], load, address[15]; OUT out[16];
+ PARTS:
+ And(a=address[14],b=address[13],out=isKeyboard);
+ And(a=address[14],b=notAddress13,out=isScreen);
+ Not(in=address[13],out=notAddress13);
+ Not(in=address[14],out=isRam);
+ And(a=load,b=isRam,out=ramLoad); And(a=load,b=isScreen,out=screenLoad);
+ RAM16K(in=in,load=ramLoad,address=address[0..13],out=ramOut);
+ Screen(in=in,load=screenLoad,address=address[0..12],out=screenOut);
+ Keyboard(out=keyOut);
+ Mux16(a=ramOut,b=screenOut,sel=isScreen,out=ramScreen);
+ Mux16(a=ramScreen,b=keyOut,sel=isKeyboard,out=out);
+}
